@@ -1,80 +1,89 @@
-﻿using System.Text;
+﻿using System.Diagnostics.Metrics;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
 
 namespace ArchiverApp;
 
 public static class Archiver
 {
-
-
-    /// <summary>
-    /// Должна сжимать строку методом RLE.
-    /// Текущая реализация не удовлетворяет всем тестам
-    /// Также требуется использовать метод WriteRun для записи в outputLine и заменить тип string на StringBuilder.
-    /// Пример: "aaabb" → "3a2b"
-    /// Пример: "aabccc"   → "2ab3c"
-    /// </summary>
-
     public static string CompressString(string inputLine)
     {
-        char? lastC = null;
+        char lastC = '\0';
         int curCnt = 0;
-        string outputLine = "";
-        foreach (char c in inputLine)
+        StringBuilder output = new StringBuilder("");
+        char c = '\0';
+        for (int i = 0; i < inputLine.Length; ++i)
         {
-            if (lastC == null)
+            c = inputLine[i];
+            if (lastC == '\0')
             {
                 lastC = c;
-                curCnt = 1;
+                curCnt++;
                 continue;
             }
             if (c != lastC)
             {
-                if (Char.IsDigit((char)lastC) && lastC != '\\')
-                {
-                    outputLine += String.Format("{0}\\{1}", curCnt, lastC);
-                }
-                else
-                {
-                    outputLine += String.Format("{0}{1}", curCnt, lastC);
-                }
+                Archiver.WriteRun(output, lastC, curCnt);
                 curCnt = 1;
                 lastC = c;
                 continue;
             }
             curCnt += 1;
         }
+        Archiver.WriteRun(output, c, curCnt);
+        return output.ToString();
+    }
 
-        if (Char.IsDigit((char)lastC) && lastC != '\\')
+    public static string DecompressString(string inputLine)
+    {
+        StringBuilder output = new StringBuilder();
+        int i = 0;
+        int count = 0;
+        while (i < inputLine.Length)
         {
-            outputLine += String.Format("{0}\\{1}", curCnt, lastC);
+            count = 0;
+            while (Char.IsDigit(inputLine[i]))
+            {
+                count = count * 10 + (int)(inputLine[i++] - '0');
+            }
+            if (inputLine[i] == '\\')
+            {
+                if (i == inputLine.Length - 1)
+                {
+                    for (int j = 0; j < count; j++) output.Append('\\');
+                    i++;
+                }
+                else if (i < inputLine.Length - 2 && !Char.IsDigit(inputLine[i + 2]))
+                {
+                    for (int j = 0; j < count; j++) output.Append('\\');
+                    i++;
+                }
+                else
+                {
+                    for (int j = 0; j < count; j++) output.Append(inputLine[i + 1]);
+                    i += 2;
+                }
+            }
+            else
+            {
+                for (int j = 0; j < count; j++) output.Append(inputLine[i]);
+                i++;
+
+            }
+        }
+        return output.ToString();
+    }
+
+    public static void WriteRun(StringBuilder output, char symbol, int count)
+    {
+        if (Char.IsDigit(symbol)) // && lastC != '\\')
+        {
+            output.Append(String.Format("{0}\\{1}", count, symbol));
         }
         else
         {
-            outputLine += String.Format("{0}{1}", curCnt, lastC);
+            output.Append(String.Format("{0}{1}", count, symbol));
         }
-
-        return outputLine;
+        return;
     }
-
-    /// <summary>
-    /// Заглушка: должна разжимать строку, сжатую методом RLE.
-    /// Пример: "3a2b" → "aaabb"
-    /// Пример: "2ab3c"   → "aabccc"
-    /// Важно: при экранирова
-    /// </summary>
-    public static string DecompressString(string compressed)
-    {
-        throw new NotImplementedException("implement me");
-    }
-
-    /// <summary>
-    /// Заглушка: должна записывать (count, symbol) в выходной буфер.
-    /// Пример: count=3, symbol='a' → "3a"
-    /// Пример: count=1, symbol='b' → "b"
-    /// </summary>
-    public static void WriteRun(StringBuilder output, char symbol, int count)
-    {
-        throw new NotImplementedException("implement me");
-    }
-    
 }

@@ -31,18 +31,31 @@ public static class Archiver
             curCnt += 1;
         }
         Archiver.WriteRun(output, c, curCnt);
+        // Console.WriteLine(inputLine);
+        // Console.WriteLine(output);
         return output.ToString();
     }
 
     public static string DecompressString(string inputLine)
     {
         StringBuilder output = new StringBuilder();
+        Console.WriteLine(inputLine);
         int i = 0;
         int count = 0;
         while (i < inputLine.Length)
         {
             count = 0;
-            while (Char.IsDigit(inputLine[i]))
+            while (i < inputLine.Length && !Char.IsDigit(inputLine[i]))
+            {
+                if (inputLine[i] == '\\')
+                {
+                    output.Append(inputLine[i + 1]);
+                    i += 2;
+                }
+                else output.Append(inputLine[i++]);
+            }
+            if (i >= inputLine.Length) break;
+            while (i < inputLine.Length && Char.IsDigit(inputLine[i]))
             {
                 count = count * 10 + (int)(inputLine[i++] - '0');
             }
@@ -68,9 +81,9 @@ public static class Archiver
             {
                 for (int j = 0; j < count; j++) output.Append(inputLine[i]);
                 i++;
-
             }
         }
+        Console.WriteLine(output);
         return output.ToString();
     }
 
@@ -78,11 +91,13 @@ public static class Archiver
     {
         if (Char.IsDigit(symbol)) // && lastC != '\\')
         {
-            output.Append(String.Format("{0}\\{1}", count, symbol));
+            if (count == 1) output.Append(String.Format("\\{0}", symbol));
+            else output.Append(String.Format("{0}\\{1}", count, symbol));;
         }
         else
         {
-            output.Append(String.Format("{0}{1}", count, symbol));
+            if (count == 1) output.Append(String.Format("{0}", symbol));
+            else output.Append(String.Format("{0}{1}", count, symbol));;
         }
         return;
     }

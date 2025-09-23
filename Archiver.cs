@@ -39,7 +39,7 @@ public static class Archiver
     public static string DecompressString(string inputLine)
     {
         StringBuilder output = new StringBuilder();
-        Console.WriteLine(inputLine);
+        // Console.WriteLine(inputLine);
         int i = 0;
         int count = 0;
         while (i < inputLine.Length)
@@ -83,7 +83,7 @@ public static class Archiver
                 i++;
             }
         }
-        Console.WriteLine(output);
+        // Console.WriteLine(output);
         return output.ToString();
     }
 
